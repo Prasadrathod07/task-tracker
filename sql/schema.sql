@@ -1,5 +1,6 @@
 CREATE DATABASE IF NOT EXISTS task_tracker;
 USE task_tracker;
+
 CREATE TABLE project(
                         id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
                         name VARCHAR(100) NULL UNIQUE,
@@ -15,13 +16,13 @@ CREATE TABLE task(
                      priority ENUM ('LOW' , 'MEDIUM' , 'HIGH') DEFAULT 'MEDIUM',
 
                      due_date DATE NULL,
-                     projectId INT NOT NULL ,
+                     project_id INT NOT NULL ,
                      createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                      updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-                     FOREIGN KEY (projectId) REFERENCES project(id),
+                     FOREIGN KEY (project_id) REFERENCES project(id),
 
-                     UNIQUE KEY unique_project (projectId , title),
+                     UNIQUE KEY unique_project (project_id , title),
 
                      CONSTRAINT check_due_date
                          CHECK (due_date >= createdAt),
@@ -32,7 +33,7 @@ CREATE TABLE task(
 
 CREATE INDEX idx_task_sorting ON task (due_date ASC, priority DESC, id ASC);
 
-CREATE INDEX idx_task_filters ON task (status, projectId);
+CREATE INDEX idx_task_filters ON task (status, project_id);
 
 INSERT INTO project (name, description) VALUES
                                             ('E-Commerce Website', 'Building a full-stack retail application with Spring Boot backend'),
@@ -42,4 +43,5 @@ INSERT INTO project (name, description) VALUES
 
 SELECT * FROM task AS t
                   INNER JOIN project AS p
-                             ON t.projectId = p.Id;
+                             ON t.project_id = p.Id;
+

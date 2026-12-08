@@ -1,28 +1,24 @@
-package com.example.demo.entity;
+package com.example.demo.dto;
 
-import jakarta.persistence.*;
+import com.example.demo.entity.Task;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
-import javax.xml.crypto.Data;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
-@Entity
-@Table(name = "task")
-public class TaskEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+public class TaskResponseDto {
     private int id;
 
+    private String projectName;
     private String title;
     private String description;
 
     @Enumerated(EnumType.STRING)
-    private Status status = Status.TODO;
+    private Task.Status status = Task.Status.TODO;
 
     @Enumerated(EnumType.STRING)
-    private Priority priority = Priority.MEDIUM;
+    private Task.Priority priority = Task.Priority.MEDIUM;
 
     private LocalDate dueDate;
     private int projectId;
@@ -37,22 +33,30 @@ public class TaskEntity {
         LOW , MEDIUM , HIGH
     }
 
-    public TaskEntity(){};
 
-    public TaskEntity(int id, String title, String description, Status status, Priority priority, int projectId, LocalDate deuDate, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public TaskResponseDto(int id,String projectName, String title, String description, Task.Status status, Task.Priority priority, LocalDate dueDate, int projectId, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
+        this.projectName = projectName;
         this.title = title;
         this.description = description;
         this.status = status;
         this.priority = priority;
+        this.dueDate = dueDate;
         this.projectId = projectId;
-        this.dueDate = deuDate;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
 
     public int getId() {
         return id;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
     }
 
     public void setId(int id) {
@@ -75,28 +79,28 @@ public class TaskEntity {
         this.description = description;
     }
 
-    public Status getStatus() {
+    public Task.Status getStatus() {
         return status;
     }
 
-    public void setStatus(Status status) {
+    public void setStatus(Task.Status status) {
         this.status = status;
     }
 
-    public Priority getPriority() {
+    public Task.Priority getPriority() {
         return priority;
     }
 
-    public void setPriority(Priority priority) {
+    public void setPriority(Task.Priority priority) {
         this.priority = priority;
     }
 
-    public LocalDate getDeuDate() {
+    public LocalDate getDueDate() {
         return dueDate;
     }
 
-    public void setDeuDate(LocalDate deuDate) {
-        this.dueDate = deuDate;
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
     }
 
     public int getProjectId() {

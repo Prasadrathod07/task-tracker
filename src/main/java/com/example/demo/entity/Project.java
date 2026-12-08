@@ -1,11 +1,10 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.*;
-import jakarta.websocket.Decoder;
 
 @Entity
 @Table(name = "project")
-public class ProjectEntity {
+public class Project {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -16,7 +15,8 @@ public class ProjectEntity {
     @Column( columnDefinition = "TEXT")
     private String description;
 
-    ProjectEntity(int id , String name , String description){
+    Project(){}
+    Project(int id , String name , String description){
         this.id = id;
         this.name = name;
         this.description = description;
