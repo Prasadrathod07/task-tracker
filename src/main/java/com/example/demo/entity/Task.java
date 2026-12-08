@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Table(name = "task")
 public class Task {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private String title;
@@ -22,13 +22,28 @@ public class Task {
     private Priority priority = Priority.MEDIUM;
 
     private LocalDate dueDate;
+
+    // filled by MySQL, only used for sorting
+    @Column(insertable = false, updatable = false)
+    private boolean dueDateMissing;
+
     private int projectId;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     public enum Status{
-        TODO , IN_PROGRESS , BLOCKED , DONE
+        TODO , IN_PROGRESS , BLOCKED , DONE;
+
+        // allowed status changes, same status is not allowed
+        public boolean canMoveTo(Status next) {
+            return switch (this) {
+                case TODO -> next == IN_PROGRESS;
+                case IN_PROGRESS -> next == TODO || next == BLOCKED || next == DONE;
+                case BLOCKED -> next == IN_PROGRESS;
+                case DONE -> false;
+            };
+        }
     }
     public enum Priority{
         LOW , MEDIUM , HIGH

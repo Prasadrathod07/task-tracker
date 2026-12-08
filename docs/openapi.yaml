@@ -1,0 +1,226 @@
+openapi: 3.0.3
+
+info:
+  title: Task Tracker API
+  version: v1
+  description: |
+    Tasks API. Every task is in a project.
+
+    Error: {"message": "what is wrong"}
+
+servers:
+  - url: http://localhost:8080/api/v1
+
+paths:
+
+  /tasks:
+
+    post:
+      summary: Create a task
+      description: |
+        - Must send: title (3 to 100 letters), projectId
+        - dueDate: today or later
+        - New task is TODO
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              title: Setup login page
+              description: First task
+              priority: HIGH
+              dueDate: '2026-12-20'
+              projectId: 1
+      responses:
+        '201':
+          description: Task is created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Some data is wrong or missing
+        '409':
+          description: Title already used in this project
+
+    get:
+      summary: Get a page of tasks
+      description: |
+        - Nearest due date first, no due date last
+        - Then HIGH, MEDIUM, LOW
+      parameters:
+        - name: page
+          in: query
+          description: Starts at 0 (default 0)
+          schema:
+            type: integer
+        - name: size
+          in: query
+          description: 1 to 50 (default 10)
+          schema:
+            type: integer
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            type: string
+            enum: [TODO, IN_PROGRESS, BLOCKED, DONE]
+        - name: projectId
+          in: query
+          description: Filter by project
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+        '400':
+          description: page, size or status is wrong
+
+  /tasks/{id}:
+
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Task id
+        schema:
+          type: integer
+
+    get:
+      summary: Get one task
+      responses:
+        '200':
+          description: Task is found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: id is not a number
+        '404':
+          description: No task with this id
+
+    put:
+      summary: Edit a task
+      description: |
+        - Same body as create
+        - Status does not change
+        - DONE task cannot be edited
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              title: Setup login page
+              description: First task
+              priority: HIGH
+              dueDate: '2026-12-20'
+              projectId: 1
+      responses:
+        '200':
+          description: Task is updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Some data is wrong or missing
+        '404':
+          description: No task with this id
+        '409':
+          description: Task is DONE, or title already used
+
+    patch:
+      summary: Change the status
+      description: |
+        Allowed:
+        - TODO -> IN_PROGRESS
+        - IN_PROGRESS -> TODO, BLOCKED or DONE
+        - BLOCKED -> IN_PROGRESS
+        - DONE cannot change
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              status: DONE
+      responses:
+        '200':
+          description: Status is changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Status is missing or wrong
+        '404':
+          description: No task with this id
+        '409':
+          description: This change is not allowed
+
+    delete:
+      summary: Delete a task
+      responses:
+        '204':
+          description: Task is deleted
+        '400':
+          description: id is not a number
+        '404':
+          description: No task with this id
+        '409':
+          description: Task is IN_PROGRESS
+
+# task data that the API sends back
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+        projectId:
+          type: integer
+        projectName:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      example:
+        id: 1
+        title: Setup login page
+        description: First task
+        status: TODO
+        priority: HIGH
+        dueDate: '2026-12-20'
+        projectId: 1
+        projectName: E-Commerce Website
+        createdAt: '2026-12-08T22:31:02'
+        updatedAt: '2026-12-08T22:31:02'
